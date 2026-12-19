@@ -146,7 +146,7 @@
 
                         <h3 class="text-xl font-bold mt-6 mb-3">.well-known/llm.json — The Manifest</h3>
                         <p class="text-lg mb-4">
-                            This file serves as a high-level entry point for AI agents. It describes your site, links to structured content, and optionally includes context and a Merkle root for integrity checks.
+                            This file serves as a high-level entry point for AI agents. It describes your site, links to structured content, and optionally includes context and a Merkle root for integrity checks. LangshakeIt also publishes an <code>llms.txt</code> that points agents to this manifest.
                         </p>
                         <pre class="bg-gray-100 p-4 rounded-lg shadow-lg text-sm overflow-x-auto">{
   "version": "1.0",
@@ -218,7 +218,7 @@
                     </div>
                     <h3 class="text-xl font-bold mb-3">Developer-Friendly</h3>
                     <p class="text-gray-600">
-                        CLI tool abstracts complexity; caching speeds up local builds, making implementation straightforward for development teams.
+                        One command after your build. The CLI only rewrites what changed, verifies its own output in CI, and also writes an llms.txt so AI tools find your data.
                     </p>
                 </div>
                 

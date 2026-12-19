@@ -213,15 +213,17 @@ To prevent abuse (fake prices, fake reviews), both systems support validation:
 1. Author schema data in your source code or CMS.
 
 2. Run [`langshakeit`](https://github.com/langshake/langshake-it):
-   - Scans built HTML output (e.g., from Next.js, Astro)
-   - Extracts and caches all JSON-LD schema data
+   - Scans built HTML output (e.g., from Next.js, Astro), parsing each page once
+   - Extracts all JSON-LD schema data, skipping `noindex` and error pages
    - Generates per-page JSON-LD files in `/langshake/`, each ending with a verifiable checksum
    - Computes a Merkle root from all per-page checksums
-   - Outputs the global `.well-known/llm.json` index with module links, Merkle root, and optional `llm_context`
+   - Outputs the global `.well-known/llm.json` index with module links, a page-to-module map, Merkle root, and optional `llm_context`
+   - Writes an `llms.txt` at the site root that points agents to every page, the index and each module
    - Auto-detects your site's public base URL for accurate module referencing
-   - Uses smart caching to only update changed files
+   - Only rewrites files whose checksum changed, and removes modules for deleted pages
+   - `langshakeit verify --strict` checks checksums, the Merkle root and freshness in CI
 
-3. Optionally, provide an `llm_context.json` file to describe your site's principles and intended LLM usage. This content is embedded into `.llm.json`, but is not subject to checksum validation.
+3. Optionally, provide an `llm_context.json` file to describe your site's principles and intended LLM usage. This content is embedded into `.well-known/llm.json`, but is not subject to checksum validation.
 
 4. Run [`shakeproof`](https://github.com/langshake/shake-proof):
    - Re-extracts Schema.org data from rendered HTML
@@ -230,7 +232,7 @@ To prevent abuse (fake prices, fake reviews), both systems support validation:
    - Benchmarks extraction speed, schema match accuracy, and system resource usage
    - Outputs both JSON results and a human-readable Markdown summary
 
-5. LLM/AI discovery is handled solely via the `.well-known/llm.json` file located at the root of your domain, in compliance with [RFC 8615](https://datatracker.ietf.org/doc/html/rfc8615).
+5. LLM/AI discovery starts at the `.well-known/llm.json` file located at the root of your domain, in compliance with [RFC 8615](https://datatracker.ietf.org/doc/html/rfc8615). It is the canonical, verifiable entry point. The generated [`llms.txt`](https://llmstxt.org) is a plain-text pointer to the same data for tools that follow that convention, and is not part of verification.
 
 ## 5. Benefits
 
@@ -240,7 +242,7 @@ To prevent abuse (fake prices, fake reviews), both systems support validation:
 
 - **Compatibility**: Builds on established Sitemap.xml and Schema.org standards, making adoption straightforward for websites already using these technologies.
 
-- **Developer-Friendly**: CLI tool abstracts complexity; caching speeds up local builds.
+- **Developer-Friendly**: One CLI command after the build, zero configuration, incremental writes, a `verify` command for CI, and JSON output for scripts and agents.
 
 - **Context-Ready**: Developers can add nuance for LLMs in a dedicated field.
 
